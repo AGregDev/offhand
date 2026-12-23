@@ -1,0 +1,6 @@
+target/
+shots/
+dist/
+*.log
+.hallmark/
+.claude/settings.local.json
