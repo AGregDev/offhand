@@ -23,7 +23,7 @@ One small Rust program on the PC, one page on the phone. No phone app, no ads, n
 - **Nothing else.** No mouse or keyboard control, on purpose: whoever gets your key can turn the PC
   off, but cannot type on it.
 
-It is about 400 KB on disk, uses under 2 MB of private memory, and no CPU while nobody uses it.
+It is about 400 KB on disk, uses about 4 MB of private memory, and no CPU while nobody uses it.
 
 ## Install
 
