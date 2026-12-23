@@ -134,6 +134,13 @@ $('volume').addEventListener('input', () => {
   sendVolume();
 });
 
+// In a browser on Android: hands this pairing to the app, or opens its download page.
+if (/Android/.test(navigator.userAgent) && !/OffhandApp/.test(navigator.userAgent)) {
+  const download = encodeURIComponent('https://github.com/AGregDev/offhand/releases/latest');
+  $('app').href = `intent://${location.host}/${key}#Intent;scheme=offhand;package=dev.agreg.offhand;S.browser_fallback_url=${download};end`;
+  $('app').hidden = false;
+}
+
 const refresh = () => { if (!document.hidden && !dragging) ask('GET', 'state'); };
 document.addEventListener('visibilitychange', refresh);
 addEventListener('hashchange', () => location.reload());

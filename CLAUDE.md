@@ -10,7 +10,16 @@ One Rust exe serves one page to a phone on the local network. Read README.md for
 | `src/timer.rs` | the one pending power action |
 | `src/pc.rs` | every Windows call that does something, and the QA stand-in for each |
 | `src/pair.rs`, `src/key.rs` | the pairing page and the key |
-| `web/` | the page, compiled into the exe |
+| `web/` | the page, compiled into the exe and copied into the APK |
+| `android/` | the Android app: one activity around `web/`, built by `build.ps1` without Gradle |
+
+## Android
+
+- The app serves `web/` from its own assets and lets only `/api/` reach the PC, so the API must stay
+  compatible between an older app and a newer PC, and the other way round.
+- No libraries and no Gradle. The version comes from Cargo.toml.
+- The signing key is in `%USERPROFILE%\.keys\offhand`, outside the repo. Never print, copy, commit or
+  move it: Android refuses an update signed with another key.
 
 ## Rules
 
@@ -27,4 +36,5 @@ One Rust exe serves one page to a phone on the local network. Read README.md for
 
 Bump `version` in Cargo.toml, pass QA.md, merge to `main`, then zip `target\release\offhand.exe`,
 `scripts\install.ps1`, `scripts\uninstall.ps1` and `LICENSE` as `dist\Offhand-<version>.zip` and run
-`gh release create v<version> dist\Offhand-<version>.zip`.
+`gh release create v<version> dist\Offhand-<version>.zip dist\Offhand-<version>.apk`. Build the APK on
+the PC that has the signing key, never from CI (CI signs with a key it throws away).

@@ -30,6 +30,12 @@ Unblock-File $target, (Join-Path $dir 'uninstall.ps1')
 
 # One inbound rule: this program, this port, the local network only. A rule Windows made itself
 # after an earlier "Allow access?" question is removed, since a blocking one would win.
+# An update finds its rule in place and asks nothing.
+function Test-Rule {
+  $rules = @(Get-NetFirewallApplicationFilter -Program $target -ErrorAction SilentlyContinue | Get-NetFirewallRule)
+  if ($rules.Count -ne 1 -or $rules[0].Name -ne 'Offhand' -or $rules[0].Enabled -ne 'True' -or $rules[0].Action -ne 'Allow') { return $false }
+  ($rules[0] | Get-NetFirewallPortFilter).LocalPort -eq $port -and ($rules[0] | Get-NetFirewallAddressFilter).RemoteAddress -eq 'LocalSubnet'
+}
 $quoted = $target.Replace("'", "''")
 $rule = @"
 `$ErrorActionPreference = 'Stop'
@@ -40,12 +46,14 @@ try {
 } catch { exit 1 }
 "@
 $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($rule))
-Write-Host 'Windows will ask for permission to add a firewall rule for Offhand.'
-try {
-  $p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList '-NoProfile', '-EncodedCommand', $encoded
-  if ($p.ExitCode -ne 0) { throw 'the rule could not be added' }
-} catch {
-  throw "Offhand was not set up, because your phone could not reach it without the firewall rule ($($_.Exception.Message)). Run this again to retry."
+if (-not (Test-Rule)) {
+  Write-Host 'Windows will ask for permission to add a firewall rule for Offhand.'
+  try {
+    $p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList '-NoProfile', '-EncodedCommand', $encoded
+    if ($p.ExitCode -ne 0) { throw 'the rule could not be added' }
+  } catch {
+    throw "Offhand was not set up, because your phone could not reach it without the firewall rule ($($_.Exception.Message)). Run this again to retry."
+  }
 }
 
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Offhand' -Value "`"$target`" --background"

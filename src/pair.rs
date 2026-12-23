@@ -38,7 +38,7 @@ pub fn page(key: &str, port: u16, name: &str) -> String {
         let code = svg(&url)?;
         Some(format!(
             "{code}<p>Scan this with your phone’s camera, on the same Wi-Fi as this PC. \
-             Then add the page to your home screen.</p>\
+             Then add the page to your home screen, or tap “Use the Android app” on it.</p>\
              <details><summary>Type the address instead</summary><p class=\"address\">{url}</p></details>\
              <p class=\"quiet\">Anyone with this code can turn {} off. Offhand keeps running when you close this page.</p>",
             html_text(name)

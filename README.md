@@ -5,7 +5,7 @@
 # Offhand
 
 **Turn your Windows PC off from your phone.**<br>
-One small Rust program on the PC, one page on the phone. No phone app, no ads, no account.
+One small Rust program on the PC, one page or a 25 KB Android app on the phone. No ads, no account.
 
 [![Release](https://img.shields.io/github/v/release/AGregDev/offhand?style=flat-square&color=f0a24b&labelColor=1c1a18)](https://github.com/AGregDev/offhand/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/AGregDev/offhand/ci.yml?style=flat-square&label=CI&labelColor=1c1a18)](https://github.com/AGregDev/offhand/actions/workflows/ci.yml)
@@ -39,6 +39,19 @@ It is about 400 KB on disk, uses about 4 MB of private memory, and no CPU while 
 3. Your browser shows a code. Scan it with your phone on the same Wi-Fi, then add the page to your
    home screen.
 
+### Android app (optional)
+
+The same remote with its own icon. It opens at once and says so when the PC is off.
+
+1. On the phone, download `Offhand-<version>.apk` from the
+   [latest release](https://github.com/AGregDev/offhand/releases/latest) and open it. Android asks you to
+   allow installs from your browser, because the app is not from the Play Store.
+2. Scan the code on the PC, tap **Use the Android app** on the page, then **Pair**.
+
+It asks for no permission but network access, and it talks to nothing but your PC.
+
+### Later
+
 Offhand starts when you sign in. To pair another phone, open **Offhand** from the Start menu. To
 update, run the new `install.ps1`. To remove everything, run `uninstall.ps1` in
 `%LOCALAPPDATA%\Programs\Offhand`.
@@ -59,6 +72,7 @@ update, run the new `install.ps1`. To remove everything, run `uninstall.ps1` in
 - The code is shown only to a browser on the PC itself.
 - The connection is plain HTTP, because a browser cannot trust a certificate for a home PC. Someone who
   can already read traffic on your Wi-Fi could copy the key. Do not use it on public Wi-Fi.
+- The Android app asks before it pairs with another PC, and only accepts private addresses.
 - To unpair every phone, delete `%LOCALAPPDATA%\Offhand\key.txt`, sign out and in, and scan again.
 
 ## Build and test
@@ -70,6 +84,13 @@ cargo build --release
 cargo test
 powershell -NoProfile -ExecutionPolicy Bypass -File qa\qa.ps1   # drives a harmless copy over HTTP
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install.ps1
+```
+
+The Android app needs a JDK and the Android SDK, but no Gradle:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1   # dist\Offhand-<version>.apk
+powershell -NoProfile -ExecutionPolicy Bypass -File qa\android.ps1      # drives it on an emulator
 ```
 
 See [QA.md](QA.md) for what a release is checked against.

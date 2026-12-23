@@ -20,3 +20,11 @@ jobs:
       - run: cargo build --locked --release
       - shell: powershell
         run: .\qa\qa.ps1 -NoBuild
+
+  # Checks that the app builds. Signed with a key made for the run, so it is not published.
+  android:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: .\android\build.ps1
